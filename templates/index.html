@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>1516客情管理</title>
+  <link rel="icon" href="/crm.webp">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/forms.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <section id="login" hidden>
+    <div class="welcome">
+      <div class="art"><div class="art-copy"><b>1516客情管理</b><h1>从一次沟通，<br>跟进到客户确认。</h1></div><img width="310" height="310" src="/crm.webp" alt=""></div>
+      <form id="signin" method="post" action="/api/login">
+        <img class="mini" alt="" src="/crm.webp" width="54" height="54">
+        <h2>登录工作台</h2>
+        <p>使用团队分配的账号登录 1516客情管理</p>
+        <label>账号<input name="username" required maxlength="64" autocomplete="username" placeholder="请输入账号"></label>
+        <label>密码<input name="password" required maxlength="256" type="password" autocomplete="current-password" placeholder="请输入密码"></label>
+        <div role="alert" class="error"></div>
+        <button class="primary" type="submit">登录 <svg class="icon"><use href="/icons.svg#arrow-right"/></svg></button>
+      </form>
+    </div>
+  </section>
+  <noscript>请启用 JavaScript 后使用 1516客情管理。</noscript>
+  <div id="workspace" hidden>
+    <aside id="sidebar">
+      <a class="brand" href="#home"><img width="34" height="34" alt="" src="/crm.webp">1516客情管理</a>
+      <nav aria-label="工作区">
+        {% for entry in nav %}
+          {% if !entry.3.is_empty() %}<small>{{ entry.3 }}</small>{% endif %}
+          <a href="#{{ entry.0 }}"><svg class="icon" aria-hidden="true"><use href="/icons.svg#{{ entry.1 }}"/></svg>{{ entry.2 }}</a>
+        {% endfor %}
+      </nav>
+      <div id="profile"></div>
+    </aside>
+    <button class="shade" type="button" aria-label="收起导航" data-action="menu"></button>
+    <div class="surface">
+      <header><button type="button" class="mobile" aria-label="切换导航" data-action="menu"><svg class="icon"><use href="/icons.svg#menu-2"/></svg></button>
+        <div id="scope"></div>
+        <div class="tools"><button type="button" data-action="search" aria-label="搜索记录"><svg class="icon"><use href="/icons.svg#search"/></svg><span>搜索记录</span></button>
+        <button type="button" data-action="refresh" aria-label="刷新工作台" title="刷新工作台"><svg class="icon"><use href="/icons.svg#refresh"/></svg></button></div>
+      </header>
+      <main id="page"></main>
+    </div>
+  </div>
+  <dialog aria-labelledby="dialog-title"></dialog>
+  <div id="notification" role="status" hidden></div>
+</body>
+</html>

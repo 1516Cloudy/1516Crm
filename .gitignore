@@ -1,0 +1,12 @@
+/target
+.env*
+!/.env.example
+.DS_Store
+*.key
+*.pem
+recipients.txt
+*.dump
+*.dump.age
+*.bak
+__pycache__/
+/.ruff_cache

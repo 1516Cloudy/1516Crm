@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: crm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      CRM_DB_PASSWORD: ${CRM_DB_PASSWORD:?Set CRM_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    configs:
+      - source: init_role
+        target: /docker-entrypoint-initdb.d/01-role.sql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - PGPASSWORD="$${CRM_DB_PASSWORD}" psql -h 127.0.0.1 -U crm -d crm -qAt -c 'SELECT 1' >/dev/null
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 15s
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://crm:${CRM_DB_PASSWORD:?Set CRM_DB_PASSWORD in .env}@db:5432/crm
+      BIND_ADDR: "0.0.0.0:15160"
+      CRM_SECURE_COOKIE: "${CRM_SECURE_COOKIE:-true}"
+      CRM_ADMIN_USERNAME: "${CRM_ADMIN_USERNAME:-admin}"
+      CRM_ADMIN_PASSWORD: "${CRM_ADMIN_PASSWORD:-}"
+    ports:
+      - "127.0.0.1:${CRM_PORT:-15160}:15160"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:15160/health"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+      start_period: 15s
+
+volumes:
+  pgdata:
+
+# PostgreSQL runs this file only on an empty data volume. psql reads the
+# password from its environment and quotes it as a SQL string literal.
+configs:
+  init_role:
+    content: |
+      \getenv crm_password CRM_DB_PASSWORD
+      CREATE ROLE crm LOGIN PASSWORD :'crm_password';
+      ALTER DATABASE crm OWNER TO crm;
